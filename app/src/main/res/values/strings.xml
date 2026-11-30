@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">December Challenge Timer</string>
+    <string name="shield_accessibility_description">Detects selected Shorts and Reels tabs and user-entered distracting website domains during the December challenge.</string>
+</resources>
