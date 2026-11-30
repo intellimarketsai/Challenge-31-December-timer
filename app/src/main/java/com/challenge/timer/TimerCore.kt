@@ -1,16 +1,15 @@
 package com.challenge.timer
 
 import java.time.LocalDateTime
-import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
 
 object TimerCore {
     fun start(): ZonedDateTime {
         val now = ZonedDateTime.now()
-        var date = LocalDateTime.of(now.year, 12, 1, 0, 0).atZone(now.zone)
-        if (!now.isBefore(date)) date = LocalDateTime.of(now.year + 1, 12, 1, 0, 0).atZone(now.zone)
-        return date
+        val thisYearEnd = LocalDateTime.of(now.year, 12, 31, 23, 59, 0).atZone(now.zone)
+        val year = if (now.isAfter(thisYearEnd)) now.year + 1 else now.year
+        return LocalDateTime.of(year, 12, 1, 0, 0).atZone(now.zone)
     }
 
     fun end(): ZonedDateTime {
