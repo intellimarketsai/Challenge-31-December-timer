@@ -1,6 +1,7 @@
 package com.challenge.timer
 
 import android.app.AlarmManager
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -8,20 +9,19 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import androidx.core.app.NotificationCompat
 import java.time.ZonedDateTime
 
 class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         createChannel(context)
         if (intent.action == ACTION_FINISH) {
-            val notification = NotificationCompat.Builder(context, CHANNEL)
+            val notification = Notification.Builder(context, ALARM_CHANNEL)
                 .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
                 .setContentTitle("Time's up!")
                 .setContentText("31 December Challenge complete.")
-                .setPriority(NotificationCompat.PRIORITY_MAX)
-                .setCategory(NotificationCompat.CATEGORY_ALARM)
+                .setCategory(Notification.CATEGORY_ALARM)
                 .setAutoCancel(true)
+                .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .build()
             val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             manager.notify(FINISH_ID, notification)
@@ -34,6 +34,7 @@ class AlarmReceiver : BroadcastReceiver() {
 
     companion object {
         const val CHANNEL = "challenge_countdown"
+        const val ALARM_CHANNEL = "challenge_alarm"
         const val ACTION_TICK = "com.challenge.timer.TICK"
         const val ACTION_FINISH = "com.challenge.timer.FINISH"
         const val FINISH_ID = 32
@@ -41,27 +42,25 @@ class AlarmReceiver : BroadcastReceiver() {
 
         fun createChannel(context: Context) {
             if (Build.VERSION.SDK_INT >= 26) {
+                val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
                 val channel = NotificationChannel(CHANNEL, "Challenge countdown", NotificationManager.IMPORTANCE_LOW)
                 channel.description = "Your December challenge countdown"
-                val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
                 manager.createNotificationChannel(channel)
-                val alarmChannel = NotificationChannel("challenge_alarm", "Times up alarm", NotificationManager.IMPORTANCE_HIGH)
+                val alarmChannel = NotificationChannel(ALARM_CHANNEL, "Times up alarm", NotificationManager.IMPORTANCE_HIGH)
                 alarmChannel.description = "Rings when the challenge ends"
-                val alarmManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-                alarmManager.createNotificationChannel(alarmChannel)
+                manager.createNotificationChannel(alarmChannel)
             }
         }
 
         fun updateNotification(context: Context) {
             val now = ZonedDateTime.now()
-            val builder = NotificationCompat.Builder(context, CHANNEL)
+            val builder = Notification.Builder(context, CHANNEL)
                 .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
                 .setContentTitle("31 December Challenge")
                 .setContentText("${TimerCore.formatted(now)} · ${TimerCore.label(now)}")
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
-                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-                .setPriority(NotificationCompat.PRIORITY_LOW)
+                .setVisibility(Notification.VISIBILITY_PUBLIC)
             val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             manager.notify(TICK_ID, builder.build())
         }
